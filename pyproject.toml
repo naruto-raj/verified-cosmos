@@ -1,6 +1,6 @@
 [project]
 name = "verified-cosmos"
-version = "1.0.0"
+version = "1.0.1"
 description = "Lean-checked lower bounds on companion masses from Gaia DR4 binary orbits"
 readme = "README.md"
 license = { text = "MIT" }

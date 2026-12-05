@@ -45,10 +45,15 @@ def _python_only(c: dict) -> tuple[set[int], int]:
     return {x.source_id for x in certs if not x.skip_reason and x.python_ok}, 0
 
 
-def run(only: list[str] | None = None, lean: bool = True) -> int:
+SLOW = {"ns_lumcorr_k3", "ns_lumcorr_k3p44"}   # 686 correlated luminous certificates each
+
+
+def run(only: list[str] | None = None, lean: bool = True, quick: bool = False) -> int:
     configs = json.loads((RESULTS / "configs.json").read_text())
     if only:
         configs = [c for c in configs if c["id"] in only]
+    if quick:
+        configs = [c for c in configs if c["id"] not in SLOW]
     print("Snapshots:")
     if not verify_snapshots():
         print("Snapshot hash mismatch: stop.")
@@ -72,8 +77,10 @@ def run(only: list[str] | None = None, lean: bool = True) -> int:
               f"  conflicts {len(conflicts)}  {time.time() - t0:5.0f}s")
         if not same:
             print(f"     only new: {sorted(got - exp)[:10]}  only expected: {sorted(exp - got)[:10]}")
-    if not only:
+    if not only and not quick:
         headline(certified)
+    elif quick:
+        print(f"\n--quick: skipped {', '.join(sorted(SLOW))}; headline numbers need the full run")
     print("\nALL PASS" if not failures else f"\n{failures} config(s) differ")
     return 1 if failures else 0
 
@@ -111,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     lean = "--python-only" not in argv
     ids = [a for a in argv if not a.startswith("--")]
-    return run(ids or None, lean=lean)
+    return run(ids or None, lean=lean, quick="--quick" in argv)
 
 
 if __name__ == "__main__":

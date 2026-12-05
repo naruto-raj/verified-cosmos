@@ -325,30 +325,48 @@ def lean_env() -> dict:
     return env
 
 
+# Lean processes run in parallel, one per generated file. Each corr-file needs ~1-2 GB of memory,
+# so the default is half the cores (at least 1, at most 8); set VC_LEAN_WORKERS to override.
+WORKERS = int(os.environ.get("VC_LEAN_WORKERS", max(1, min(8, (os.cpu_count() or 2) // 2))))
+
+
+def _check_file(rel: str, env: dict, timeout_s: int) -> dict[str, str]:
+    """Elaborate one certificate file; return {theorem: verdict} from its `#print axioms` lines."""
+    try:
+        p = subprocess.run(["lake", "env", "lean", "-DmaxErrors=1000000", rel], cwd=LEAN_CORE,
+                           capture_output=True, text=True, timeout=timeout_s, env=env)
+        log = p.stdout + p.stderr
+    except subprocess.TimeoutExpired as e:
+        log = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+        print(f"WARNING {rel}: Lean timed out after {timeout_s}s; unreported theorems stay unverified")
+    ev: dict[str, str] = {}
+    for m in _NO_AX.finditer(log):
+        ev[m.group(1)] = "certified"
+    for m in _AX.finditer(log):
+        axioms = {a.strip() for a in m.group(2).split(",")}
+        ev[m.group(1)] = "rejected" if "sorryAx" in axioms else "rejected_axioms"
+    return ev
+
+
 def run_lean(files: list[str], certs: list[Cert], timeout_s: int = TIMEOUT_S,
-             progress=None) -> dict[str, str]:
+             progress=None, workers: int | None = None) -> dict[str, str]:
     """Return status per full theorem name: certified | rejected | unverified.
-    `progress(i, n, counts)` is called after each file."""
+    Files are checked in parallel (`workers`, default WORKERS); each file is independent and
+    only reads the prebuilt GaiaCore. `progress(i, n, counts)` is called after each file."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     env = lean_env()
     subprocess.run(["lake", "build", "GaiaCore"], cwd=LEAN_CORE, check=True, capture_output=True, env=env)
     evidence: dict[str, str] = {}
-    for i, rel in enumerate(files):
-        try:
-            p = subprocess.run(["lake", "env", "lean", "-DmaxErrors=1000000", rel], cwd=LEAN_CORE,
-                               capture_output=True, text=True, timeout=timeout_s, env=env)
-            log = p.stdout + p.stderr
-        except subprocess.TimeoutExpired as e:
-            log = (e.stdout or b"").decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-            print(f"WARNING {rel}: Lean timed out after {timeout_s}s; unreported theorems stay unverified")
-        for m in _NO_AX.finditer(log):
-            evidence[m.group(1)] = "certified"
-        for m in _AX.finditer(log):
-            axioms = {a.strip() for a in m.group(2).split(",")}
-            evidence[m.group(1)] = "rejected" if "sorryAx" in axioms else "rejected_axioms"
-        if progress:
-            vals = list(evidence.values())
-            progress(i + 1, len(files), {"certified": vals.count("certified"),
-                                         "rejected": vals.count("rejected")})
+    n = max(1, min(workers or WORKERS, len(files) or 1))
+    with ThreadPoolExecutor(max_workers=n) as ex:
+        futs = [ex.submit(_check_file, rel, env, timeout_s) for rel in files]
+        for i, fut in enumerate(as_completed(futs)):
+            evidence.update(fut.result())
+            if progress:
+                vals = list(evidence.values())
+                progress(i + 1, len(files), {"certified": vals.count("certified"),
+                                             "rejected": vals.count("rejected")})
     out = {}
     for c in certs:
         if c.skip_reason:

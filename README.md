@@ -36,6 +36,13 @@ vcosmos prove                             # builds the soundness theorems and au
 vcosmos reproduce                         # regenerates all certificates; Lean decides each one
 ```
 
+**Run time.** Lean checks certificate files in parallel (half your cores by default, at most 8;
+change with `--workers N` or `VC_LEAN_WORKERS`). Each process can use 1-2 GB of memory. Building the
+soundness theorems (`vcosmos prove`) takes ~7 min on an Apple-silicon laptop. Nearly all of
+`reproduce` is the two correlated neutron-star configs (686 certificates each, a 64 × 64 grid per
+certificate): ~1 hour on one core, proportionally less in parallel. `vcosmos reproduce --quick`
+skips those two and finishes in a few minutes.
+
 `vcosmos reproduce` checks the SHA-256 of every data snapshot, regenerates the certificates for each
 configuration in [`results/configs.json`](results/configs.json), has Lean decide every theorem, and
 requires the certified set to match [`results/expected/`](results/expected) exactly. It then prints

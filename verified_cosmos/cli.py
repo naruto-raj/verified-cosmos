@@ -1,6 +1,6 @@
 """vcosmos: reproduce and inspect the certificates.
 
-  vcosmos reproduce [--python-only] [ID ...]   re-run every published config and compare
+  vcosmos reproduce [--python-only] [--quick] [--workers N] [ID ...]   re-run the published configs
   vcosmos certify DATASET [--mode M] [--k K] [--threshold T] [--corr] [--ref-mass M] [--ms-floor]
   vcosmos prove                                build lean/physics and audit the axioms of every theorem
   vcosmos explain SOURCE_ID [--dataset D]      show the claim, the integers and the Lean theorem
@@ -21,6 +21,8 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("reproduce")
     r.add_argument("ids", nargs="*")
     r.add_argument("--python-only", action="store_true", help="skip Lean; evaluate the inequalities in Python")
+    r.add_argument("--quick", action="store_true", help="skip the two slow correlated neutron-star configs")
+    r.add_argument("--workers", type=int, help="parallel Lean processes (default: half the cores, max 8)")
     c = sub.add_parser("certify")
     c.add_argument("dataset")
     c.add_argument("--mode", default="dark", choices=["dark", "luminous", "spectro", "twostar"])
@@ -41,8 +43,10 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
 
     if a.cmd == "reproduce":
-        from . import reproduce
-        return reproduce.run(a.ids or None, lean=not a.python_only)
+        from . import certify, reproduce
+        if a.workers:
+            certify.WORKERS = max(1, a.workers)
+        return reproduce.run(a.ids or None, lean=not a.python_only, quick=a.quick)
     if a.cmd == "certify":
         from . import pipeline
         out = pipeline.certify_dataset(a.dataset, threshold=a.threshold, k=a.k, plx_bias=a.plx_bias,
