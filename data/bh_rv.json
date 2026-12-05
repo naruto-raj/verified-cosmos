@@ -1,0 +1,9 @@
+{
+  "name": "bh_rv",
+  "file": "bh_rv.parquet",
+  "sha256": "9842611f52845a265dc7252a4ebf1e20f94f3a84807e1bd7952cd034096eaf58",
+  "rows": 126,
+  "query": "SELECT source_id, gaia_black_hole_name, solution_type, parallax, parallax_error, period, period_error, semi_major_axis, semi_major_axis_error, m2_lower, mass_function_astro_lower, refute_reason, tentative_parallax_bias, m1_lower, m1_upper, fluxratio_upper, eccentricity, eccentricity_error, semi_amplitude_primary, semi_amplitude_primary_error, bit_index, correlations FROM gaiadr4.bh_two_body_orbit WHERE parallax > 0",
+  "source": "ESA Gaia Archive: gaiadr4.bh_two_body_orbit",
+  "created_utc": "2026-12-04T23:36:52+00:00"
+}

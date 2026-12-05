@@ -1,0 +1,9 @@
+{
+  "name": "ns_pool2",
+  "file": "ns_pool2.parquet",
+  "sha256": "2e84f55ea63f6d3f0e777501fdd7dcc2abbe704c507c9927ece6977f7546c6c7",
+  "rows": 729,
+  "query": "SELECT n.source_id, n.solution_type, n.parallax, n.parallax_error, n.period, n.period_error, n.semi_major_axis, n.semi_major_axis_error, n.significance, n.efficiency, n.flags, n.obj_func_value, n.n_significant_periods, m.combination_method, m.m1, m.m1_lower, m.m1_upper, m.m1_ref, m.m2_lower, m.m2_upper, m.fluxratio_upper, m.flag AS mass_flag, gs.tentative_parallax_bias, gs.phot_g_mean_mag, b.gaia_black_hole_name, b.refute_reason, b.confidence_level FROM gaiadr4.nss_masses AS m JOIN gaiadr4.nss_two_body_orbit AS n ON n.source_id = m.source_id LEFT JOIN gaiadr4.gaia_source AS gs ON gs.source_id = m.source_id LEFT JOIN gaiadr4.bh_two_body_orbit AS b ON b.source_id = m.source_id WHERE n.parallax > 0 AND n.solution_type = 'Orbital' AND m.combination_method = 'ORBITAL_M1' AND (m.m2_lower > 1.4 AND m.fluxratio_upper = 0)",
+  "source": "ESA Gaia Archive: gaiadr4.nss_masses joined with gaiadr4.nss_two_body_orbit",
+  "created_utc": "2026-12-05T03:38:44+00:00"
+}

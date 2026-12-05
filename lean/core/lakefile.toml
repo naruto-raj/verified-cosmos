@@ -1,0 +1,8 @@
+name = "GaiaCore"
+defaultTargets = ["GaiaCore"]
+
+[[lean_lib]]
+name = "GaiaCore"
+
+[[lean_lib]]
+name = "Certs"

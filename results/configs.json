@@ -1,0 +1,23 @@
+[
+ {"id": "bh_dark_k3",         "dataset": "bh_conf1", "mode": "dark",     "k": 3.0},
+ {"id": "bh_dark_k4",         "dataset": "bh_conf1", "mode": "dark",     "k": 4.0},
+ {"id": "bh_dark_k5",         "dataset": "bh_conf1", "mode": "dark",     "k": 5.0},
+ {"id": "bh_dark_corr_k3",    "dataset": "bh_conf1", "mode": "dark",     "k": 3.0,  "corr": true},
+ {"id": "bh_dark_corr_k3p44", "dataset": "bh_conf1", "mode": "dark",     "k": 3.44, "corr": true},
+ {"id": "bh_lum_k3",          "dataset": "bh_lum",   "mode": "luminous", "k": 3.0},
+ {"id": "bh_lum_k4",          "dataset": "bh_lum",   "mode": "luminous", "k": 4.0},
+ {"id": "bh_lum_k5",          "dataset": "bh_lum",   "mode": "luminous", "k": 5.0},
+ {"id": "bh_spec_k3",         "dataset": "bh_rv",    "mode": "spectro",  "k": 3.0},
+ {"id": "bh_spec_k4",         "dataset": "bh_rv",    "mode": "spectro",  "k": 4.0},
+ {"id": "bh_spec_k5",         "dataset": "bh_rv",    "mode": "spectro",  "k": 5.0},
+ {"id": "bh_twostar_k3",      "dataset": "bh_lum",   "mode": "twostar",  "k": 3.0},
+ {"id": "bh_twostar_k4",      "dataset": "bh_lum",   "mode": "twostar",  "k": 4.0},
+ {"id": "bh_twostar_k5",      "dataset": "bh_lum",   "mode": "twostar",  "k": 5.0},
+ {"id": "bh_twostar_ref_k3",  "dataset": "bh_lum",   "mode": "twostar",  "k": 3.0, "ref_mass": 1.5},
+ {"id": "bh_twostar_ref_k4",  "dataset": "bh_lum",   "mode": "twostar",  "k": 4.0, "ref_mass": 1.5},
+ {"id": "bh_twostar_ref_k5",  "dataset": "bh_lum",   "mode": "twostar",  "k": 5.0, "ref_mass": 1.5},
+ {"id": "ns_floor_k3",        "dataset": "ns_pool3", "mode": "twostar",  "k": 3.0, "ms_floor": true},
+ {"id": "ns_lum_box_k3",      "dataset": "ns_pool2", "mode": "luminous", "k": 3.0,  "threshold": 1.44},
+ {"id": "ns_lumcorr_k3",      "dataset": "ns_pool3", "mode": "luminous", "k": 3.0,  "threshold": 1.44, "corr": true},
+ {"id": "ns_lumcorr_k3p44",   "dataset": "ns_pool3", "mode": "luminous", "k": 3.44, "threshold": 1.44, "corr": true}
+]

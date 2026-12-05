@@ -1,0 +1,9 @@
+{
+  "name": "bh_lum",
+  "file": "bh_lum.parquet",
+  "sha256": "3f56ea60eba347eae806c123c352a2a6acf407623209ada92aa92dad98486194",
+  "rows": 126,
+  "query": "SELECT source_id, gaia_black_hole_name, solution_type, parallax, parallax_error, period, period_error, semi_major_axis, semi_major_axis_error, m2_lower, mass_function_astro_lower, refute_reason, tentative_parallax_bias, m1_lower, m1_upper, fluxratio_upper FROM gaiadr4.bh_two_body_orbit WHERE parallax > 0",
+  "source": "ESA Gaia Archive: gaiadr4.bh_two_body_orbit",
+  "created_utc": "2026-12-03T21:25:28+00:00"
+}

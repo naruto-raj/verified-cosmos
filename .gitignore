@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.lake/
+lean/core/Certs/*.lean
+ledger/*.duckdb*
+ledger/*.sqlite*
+ledger/*_last.json
+ledger/prove_cache.json
+.DS_Store

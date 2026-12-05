@@ -1,0 +1,14 @@
+name = "GaiaPhysics"
+defaultTargets = ["GaiaPhysics"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[require]]
+name = "GaiaCore"
+path = "../core"
+
+[[lean_lib]]
+name = "GaiaPhysics"
